@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Shop.slnx -c Release
+      - name: Fail when message-map.md is not up to date
+        run: git diff --exit-code
+      # The integration tests start PostgreSQL in Docker.
+      - run: dotnet test --solution Shop.slnx -c Release --no-build
+      - name: Fail when a migration is missing
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          dotnet tool restore
+          for context in ShopDbContext AuditDbContext; do
+            dotnet ef migrations has-pending-model-changes --no-build --configuration Release --context $context --project src/Shop.Infrastructure --startup-project src/Shop.Api
+          done
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release --context MailingDbContext --project src/Shop.Mailing --startup-project src/Shop.Api
+      - name: Fail on a dependency with a known vulnerability
+        run: |
+          dotnet list Shop.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          ! grep -q 'has the following vulnerable packages' vulnerable.txt
