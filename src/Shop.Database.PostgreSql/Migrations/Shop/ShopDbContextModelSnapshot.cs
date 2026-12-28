@@ -8,7 +8,7 @@ using Shop.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace Shop.Infrastructure.Persistence.Migrations.Shop
+namespace Shop.Database.PostgreSql.Migrations.Shop
 {
     [DbContext(typeof(ShopDbContext))]
     partial class ShopDbContextModelSnapshot : ModelSnapshot

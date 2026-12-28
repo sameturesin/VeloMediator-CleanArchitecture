@@ -30,7 +30,6 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
             product.Property(static p => p.Name).HasMaxLength(Product.MaxNameLength);
             product.HasIndex(static p => p.Name).IsUnique();
             product.Property(static p => p.Price).HasPrecision(18, 2);
-            product.Property<uint>("Version").IsRowVersion(); // two customers cannot both take the last piece
         });
 
         modelBuilder.Entity<Cart>(static cart =>
@@ -53,7 +52,6 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
             order.Property(static o => o.PaymentToken).HasMaxLength(100);
             order.Property(static o => o.Status).HasConversion<string>().HasMaxLength(20);
             order.Property(static o => o.Total).HasPrecision(18, 2);
-            order.Property<uint>("Version").IsRowVersion(); // a payment and a cancellation at the same time: one of them tries again
             order.HasIndex(static o => new { o.CustomerId, o.PlacedAt });
             order.HasIndex(static o => o.PaidAt);
             order.OwnsMany(static o => o.Lines, static line =>
@@ -65,6 +63,10 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
             });
         });
 
+        // Two customers cannot both take the last piece, and an order cannot be paid and cancelled at the same time.
+        AddVersion<Product>(modelBuilder);
+        AddVersion<Order>(modelBuilder);
+
         modelBuilder.Entity<ProductViews>(static views => views.HasKey(static v => v.ProductId));
         modelBuilder.Entity<ProductViews>().Property(static v => v.ProductId).ValueGeneratedNever();
 
@@ -73,5 +75,19 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
             report.HasKey(static r => r.Day);
             report.Property(static r => r.Revenue).HasPrecision(18, 2);
         });
+    }
+
+    /// <summary>PostgreSQL counts the changes of each row itself, as a number. SQL Server has the type <c>rowversion</c>.</summary>
+    private void AddVersion<T>(ModelBuilder modelBuilder)
+        where T : class
+    {
+        if (Database.ProviderName == "Microsoft.EntityFrameworkCore.SqlServer")
+        {
+            modelBuilder.Entity<T>().Property<byte[]>("Version").IsRowVersion();
+        }
+        else
+        {
+            modelBuilder.Entity<T>().Property<uint>("Version").IsRowVersion();
+        }
     }
 }

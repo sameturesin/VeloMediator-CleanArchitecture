@@ -12,6 +12,15 @@ services:
       interval: 2s
       retries: 30
 
+  # Only with: docker compose --profile sqlserver up -d
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: [sqlserver]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Only-for-this-sample-1
+    ports: ["127.0.0.1:1434:1433"]
+
   # Shows traces, metrics and logs: http://localhost:18888
   dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5

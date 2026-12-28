@@ -15,8 +15,14 @@ internal static class CartEndpoints
         cart.MapGet("", static async (ISender sender, CancellationToken cancellationToken)
             => (await sender.Send(new GetCart(), cancellationToken)).ToHttpResult(static r => TypedResults.Ok(r.Value)));
 
-        cart.MapPost("", static async (AddToCart command, ISender sender, CancellationToken cancellationToken)
-            => (await sender.Send(command, cancellationToken)).ToHttpResult(static _ => TypedResults.NoContent()));
+        // The address is right and only the product in the body is unknown. So the answer is 422 here, not the usual 404.
+        cart.MapPost("", static async (AddToCart command, ISender sender, CancellationToken cancellationToken) =>
+        {
+            var result = await sender.Send(command, cancellationToken);
+            return result.Failure is { Kind: FailureKind.NotFound } unknown
+                ? TypedResults.Problem(unknown.ToProblemDetails(StatusCodes.Status422UnprocessableEntity))
+                : result.ToHttpResult(static _ => TypedResults.NoContent());
+        });
 
         cart.MapDelete("/{productId:guid}", static async (Guid productId, ISender sender, CancellationToken cancellationToken)
             => (await sender.Send(new RemoveFromCart(productId), cancellationToken)).ToHttpResult(static _ => TypedResults.NoContent()));

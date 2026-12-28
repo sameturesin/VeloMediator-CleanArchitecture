@@ -17,14 +17,25 @@ internal sealed class FeaturesFromConfiguration(IConfiguration configuration) : 
     public bool IsOn(string feature) => configuration.GetValue($"Features:{feature}", defaultValue: true);
 }
 
-/// <summary>A message that was given up waits for a person, so somebody must hear about it.</summary>
-internal sealed class OutboxHealthCheck(ShopDbContext shop, MailingDbContext mailing) : IHealthCheck
+/// <summary>
+/// A message that was given up waits for a person, so somebody must hear about it. So must they when messages wait for a long time,
+/// because then no worker is running.
+/// </summary>
+internal sealed class OutboxHealthCheck(ShopDbContext shop, MailingDbContext mailing, TimeProvider clock) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        var lost = await shop.Set<OutboxEntry>().CountAsync(static e => e.GivenUpAt != null, cancellationToken)
-            + await mailing.Set<OutboxEntry>().CountAsync(static e => e.GivenUpAt != null, cancellationToken);
-        return lost == 0 ? HealthCheckResult.Healthy() : HealthCheckResult.Degraded($"{lost} messages could not be delivered.");
+        var late = clock.GetUtcNow() - TimeSpan.FromMinutes(15);
+        var (lost, waiting) = (0, 0);
+        foreach (var db in (DbContext[])[shop, mailing])
+        {
+            lost += await db.Set<OutboxEntry>().CountAsync(static e => e.GivenUpAt != null, cancellationToken);
+            waiting += await db.Set<OutboxEntry>().CountAsync(e => e.DeliveredAt == null && e.GivenUpAt == null && e.CreatedAt < late, cancellationToken);
+        }
+
+        return lost + waiting == 0
+            ? HealthCheckResult.Healthy()
+            : HealthCheckResult.Degraded($"{lost} messages could not be delivered, {waiting} have been waiting for more than 15 minutes.");
     }
 }
 

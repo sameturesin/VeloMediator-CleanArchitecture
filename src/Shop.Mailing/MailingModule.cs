@@ -25,10 +25,8 @@ public sealed partial class MailingModule;
 public static class Mailing
 {
     /// <summary>The module has a database context of its own, with an outbox and an inbox in its own schema.</summary>
-    public static IServiceCollection AddMailing(this IServiceCollection services, string connectionString) => services
-        .AddDbContext<MailingDbContext>(o => o.UseNpgsql(connectionString, static npgsql => npgsql
-            .EnableRetryOnFailure()
-            .MigrationsHistoryTable("__EFMigrationsHistory", MailingDbContext.Schema)))
+    public static IServiceCollection AddMailing(this IServiceCollection services, Action<DbContextOptionsBuilder, string> useDatabase) => services
+        .AddDbContext<MailingDbContext>(o => useDatabase(o, MailingDbContext.Schema))
         .AddMediatorDatabase<MailingDbContext>(static o => o.ForProjectOf<MailingModule>())
         .AddSingleton<IMailServer, MailServerInLog>();
 

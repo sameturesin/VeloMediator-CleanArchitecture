@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,25 +14,31 @@ namespace Shop.Infrastructure;
 
 public static class ShopInfrastructure
 {
-    public static IServiceCollection AddShopInfrastructure(this IServiceCollection services, string connectionString, IConfiguration outbox)
+    public static IServiceCollection AddShopInfrastructure(this IServiceCollection services, Action<DbContextOptionsBuilder, string> useDatabase, IConfiguration outbox)
     {
-        services.AddDbContext<ShopDbContext>(o => o.UseNpgsql(connectionString, static npgsql => npgsql
-            .EnableRetryOnFailure()
-            .MigrationsHistoryTable("__EFMigrationsHistory", ShopDbContext.Schema)));
-        services.AddDbContextFactory<AuditDbContext>(o => o.UseNpgsql(connectionString, static npgsql => npgsql
-            .EnableRetryOnFailure()
-            .MigrationsHistoryTable("__EFMigrationsHistory", AuditDbContext.Schema)));
+        services.AddDbContext<ShopDbContext>(o => useDatabase(o, ShopDbContext.Schema));
+        services.AddDbContextFactory<AuditDbContext>(o => useDatabase(o, AuditDbContext.Schema));
 
         // The commands and the outbox handlers of the application project use this context. The mailing module has another one.
         services.AddMediatorDatabase<ShopDbContext>(o =>
         {
             o.ForProjectOf<ShopModule>();
-            o.MaxAttempts = outbox.GetValue("MaxAttempts", o.MaxAttempts);
-            o.RetryDelay = outbox.GetValue("RetryDelay", o.RetryDelay);
+            outbox.Bind(o); // times, attempts and parallelism are in appsettings.json
+            o.Json = new JsonSerializerOptions(JsonSerializerDefaults.Web); // how messages and answers are stored
         });
 
-        // EF Core repeats a query after a lost connection (EnableRetryOnFailure). Two layers of retries would multiply.
-        services.Configure<RequestResilienceOptions>(static o => o.QueryRetries = 0);
+        services.Configure<RequestLoggingOptions>(static o => o.SlowThreshold = TimeSpan.FromMilliseconds(500));
+        services.Configure<RequestResilienceOptions>(static o =>
+        {
+            o.Timeout = TimeSpan.FromSeconds(20);
+            o.QueryRetries = 0; // EF Core already repeats after a lost connection. Two layers of retries would multiply.
+            o.Delay = TimeSpan.FromMilliseconds(50);
+
+            // For commands with [Resilience(Retries = ...)]. Somebody else was faster: the next attempt starts with the new data. And
+            // when the connection was lost during the commit, a command that is safe to repeat finds out what happened.
+            var isTransient = o.ShouldRetry;
+            o.ShouldRetry = e => e is DbUpdateConcurrencyException or CommitOutcomeUnknownException || isTransient(e);
+        });
         services.AddResiliencePipeline("carrier", static pipeline => pipeline
             .AddTimeout(TimeSpan.FromSeconds(10))
             .AddRetry(new RetryStrategyOptions

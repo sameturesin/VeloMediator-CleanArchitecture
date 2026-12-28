@@ -3,7 +3,6 @@
     <ProjectReference Include="../Shop.Application/Shop.Application.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Microsoft.Extensions.Resilience" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="VeloMediator.Behaviors" />
     <PackageReference Include="VeloMediator.EntityFrameworkCore" />
   </ItemGroup>

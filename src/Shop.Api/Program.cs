@@ -12,7 +12,7 @@ using VeloMediator.Behaviors;
 using VeloMediator.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-var database = builder.Configuration.GetConnectionString("Shop") ?? throw new InvalidOperationException("The connection string 'Shop' is missing.");
+var database = builder.Configuration.GetDatabase();
 
 builder.Services.AddShopInfrastructure(database, builder.Configuration.GetSection("Outbox"));
 builder.Services.AddShopValidators();
@@ -30,14 +30,18 @@ builder.Services.AddMediator(static m => m
     .AddBehavior(typeof(AuthorizationBehavior<,>))       // [RequirePermission]
     .AddBehavior(typeof(FeatureBehavior<,>))             // only requests with IFeatureRequest
     .AddBehavior(typeof(CachingBehavior<,>))             // [Cached] and [InvalidatesCache]
-    .AddBehavior(typeof(KnownErrorsBehavior<,>))         // exceptions with a meaning become failures
+    .AddBehavior(typeof(KnownErrorsBehavior<,>), ServiceLifetime.Singleton) // exceptions with a meaning become failures
     .AddBehavior(typeof(ResilienceBehavior<,>))          // time limits, and [Resilience]
     .AddBehavior(typeof(TransactionBehavior<,>))         // commands: save and commit, or take everything back
     .AddBehavior(typeof(IdempotencyBehavior<,>))         // IIdempotent: the second click gets the first answer
     .AddBehavior(typeof(StreamAuthorizationBehavior<,>)) // stream queries have behaviors of their own
     .AddBehavior(typeof(StreamTimeLimitBehavior<,>))
     .AddBehavior(typeof(NotificationLogBehavior<>))      // and so have notifications
-    .ConfigureBackground(static o => o.ShutdownTimeout = TimeSpan.FromSeconds(10)));
+    .ConfigureBackground(static o =>
+    {
+        o.Capacity = 5000; // then Publish waits until there is room
+        o.ShutdownTimeout = TimeSpan.FromSeconds(10);
+    }));
 
 builder.Services.AddMediatorProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(static o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

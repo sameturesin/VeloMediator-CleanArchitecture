@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Shop.Mailing.Migrations
+namespace Shop.Database.PostgreSql.Migrations.Mailing
 {
     /// <inheritdoc />
     public partial class Initial : Migration

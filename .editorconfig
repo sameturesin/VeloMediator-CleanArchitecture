@@ -25,5 +25,5 @@ dotnet_diagnostic.VMED030.severity = error
 dotnet_diagnostic.CA1707.severity = none
 
 # Written by "dotnet ef migrations add".
-[src/**/Migrations/**.cs]
+[src/Shop.Database.*/Migrations/**.cs]
 generated_code = true
