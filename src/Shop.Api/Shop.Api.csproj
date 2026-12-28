@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- The compiler replaces Send and Publish in this project with a shorter path. The code stays the same. -->
+    <VeloMediatorInterceptors>true</VeloMediatorInterceptors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Shop.Application/Shop.Application.csproj" />
+    <ProjectReference Include="../Shop.Infrastructure/Shop.Infrastructure.csproj" />
+    <ProjectReference Include="../Shop.Mailing/Shop.Mailing.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="VeloMediator" />
+    <PackageReference Include="VeloMediator.AspNetCore" />
+    <PackageReference Include="VeloMediator.Behaviors" />
+    <PackageReference Include="VeloMediator.EntityFrameworkCore" />
+    <InternalsVisibleTo Include="Shop.UnitTests" />
+  </ItemGroup>
+</Project>

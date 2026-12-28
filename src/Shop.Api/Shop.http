@@ -1,0 +1,49 @@
+# Open this file in Visual Studio, Rider or VS Code (REST Client) and send the requests from top to bottom.
+@shop = http://localhost:5080
+
+### Products come from the cache the second time
+# @name products
+GET {{shop}}/products
+
+### Copy an id from the answer above
+@product = 00000000-0000-0000-0000-000000000000
+
+### Put two pieces into the cart
+POST {{shop}}/cart
+X-Demo-User: ada
+Content-Type: application/json
+
+{ "productId": "{{product}}", "quantity": 2 }
+
+### Order. Send it twice: the second answer is the same, and there is one order.
+# Other payment tokens: tok_declined, tok_unstable (works the second time), tok_down (never works)
+POST {{shop}}/orders
+X-Demo-User: ada
+Idempotency-Key: my-first-order
+Content-Type: application/json
+
+{ "address": "Main Street 1", "paymentToken": "tok_ok" }
+
+### Paid a moment later
+GET {{shop}}/orders
+X-Demo-User: ada
+
+### Wholesale customers have other prices
+GET {{shop}}/products/my-prices
+X-Demo-User: grace
+
+### Not allowed for customers
+GET {{shop}}/orders/export
+X-Demo-User: ada
+
+### A stream of all orders
+GET {{shop}}/orders/export
+X-Demo-User: admin
+
+### Mails that were sent by the other module
+GET {{shop}}/mails
+X-Demo-User: admin
+
+### Messages that failed too often, for example after an order with tok_down
+GET {{shop}}/undelivered-messages
+X-Demo-User: admin
