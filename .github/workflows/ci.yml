@@ -30,18 +30,38 @@ jobs:
       - run: dotnet build Shop.slnx -c Release
       - name: Fail when message-map.md is not up to date
         run: git diff --exit-code
-      # The integration tests start PostgreSQL in Docker.
+      # The integration tests start PostgreSQL and SQL Server in Docker.
       - run: dotnet test --solution Shop.slnx -c Release --no-build
       - name: Fail when a migration is missing
         env:
           ASPNETCORE_ENVIRONMENT: Development
         run: |
           dotnet tool restore
-          for context in ShopDbContext AuditDbContext; do
-            dotnet ef migrations has-pending-model-changes --no-build --configuration Release --context $context --project src/Shop.Infrastructure --startup-project src/Shop.Api
+          for database in PostgreSql SqlServer; do
+            for context in ShopDbContext AuditDbContext MailingDbContext; do
+              Database=$database dotnet ef migrations has-pending-model-changes --no-build --configuration Release --context $context --project src/Shop.Database.$database --startup-project src/Shop.Api
+            done
           done
-          dotnet ef migrations has-pending-model-changes --no-build --configuration Release --context MailingDbContext --project src/Shop.Mailing --startup-project src/Shop.Api
       - name: Fail on a dependency with a known vulnerability
         run: |
           dotnet list Shop.slnx package --vulnerable --include-transitive | tee vulnerable.txt
           ! grep -q 'has the following vulnerable packages' vulnerable.txt
+
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Migration tool and templates
+        run: ./build/check-tools.sh
+      - name: Native AOT
+        run: |
+          dotnet publish tools/Shop.CatalogCheck -o out
+          printf 'Keyboard;40.00;25\nMouse;15.00;100\n' >good.csv
+          ./out/Shop.CatalogCheck good.csv
+          if ./out/Shop.CatalogCheck; then echo "The sample file has problems, and the tool did not see them."; exit 1; fi
