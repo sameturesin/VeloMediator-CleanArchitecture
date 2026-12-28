@@ -1,0 +1,10 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- "dotnet publish" makes one native file that starts without .NET. The mediator uses no reflection for it. -->
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <VeloMediatorInterceptors>true</VeloMediatorInterceptors>
+  </PropertyGroup>
+</Project>

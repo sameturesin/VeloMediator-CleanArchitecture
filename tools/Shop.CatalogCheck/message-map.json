@@ -1,0 +1,26 @@
+{
+  "application": "Shop.CatalogCheck",
+  "messages": [
+    {
+      "message": "Shop.CatalogCheck.Fingerprint",
+      "kind": "query",
+      "response": "string",
+      "handlers": [{ "type": "Shop.CatalogCheck.FingerprintHandler", "assembly": "Shop.CatalogCheck", "publishes": [] }],
+      "behaviors": ["Shop.CatalogCheck.CountRequests<TRequest, TResponse>", "Shop.CatalogCheck.FileErrors<TRequest, TResponse>"]
+    },
+    {
+      "message": "Shop.CatalogCheck.CheckLine",
+      "kind": "request",
+      "response": "Shop.CatalogCheck.LineProblem",
+      "handlers": [{ "type": "Shop.CatalogCheck.CheckLineHandler", "assembly": "Shop.CatalogCheck", "publishes": [] }],
+      "behaviors": ["Shop.CatalogCheck.CountRequests<TRequest, TResponse>"]
+    },
+    {
+      "message": "Shop.CatalogCheck.ReadLines",
+      "kind": "stream",
+      "response": "Shop.CatalogCheck.Line",
+      "handlers": [{ "type": "Shop.CatalogCheck.ReadLinesHandler", "assembly": "Shop.CatalogCheck", "publishes": [] }],
+      "behaviors": []
+    }
+  ]
+}
