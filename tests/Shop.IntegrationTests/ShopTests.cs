@@ -20,7 +20,12 @@ using VeloMediator.Testing;
 
 namespace Shop.IntegrationTests;
 
-public sealed class ShopTests(ShopServer server) : IClassFixture<ShopServer>
+public sealed class PostgreSqlTests(PostgreSqlShop server) : ShopTests(server), IClassFixture<PostgreSqlShop>;
+
+public sealed class SqlServerTests(SqlServerShop server) : ShopTests(server), IClassFixture<SqlServerShop>;
+
+/// <summary>The same tests for both databases. Nothing in them, and nothing in the application, asks which one it is.</summary>
+public abstract class ShopTests(ShopServer server)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -70,7 +75,9 @@ public sealed class ShopTests(ShopServer server) : IClassFixture<ShopServer>
         await ada.PostAsJsonAsync("/cart", new AddToCart(enough, 2), Token);
         await ada.PostAsJsonAsync("/cart", new AddToCart(soldOut, 2), Token);
 
-        await ShouldFail(await ada.Order("tok_ok", Guid.NewGuid().ToString(), Token), HttpStatusCode.Conflict, "product.sold-out");
+        var problem = await ShouldFail(await ada.Order("tok_ok", Guid.NewGuid().ToString(), Token), HttpStatusCode.Conflict, "product.sold-out");
+
+        Assert.Equal("1 left, 2 in the cart.", Assert.Single(problem.GetProperty("errors").EnumerateObject()).Value[0].GetString());
 
         Assert.Equal(5, (await ada.Read<ProductDto>($"/products/{enough}", Token)).Stock);
         Assert.Equal(2, (await ada.Read<CartDto>("/cart", Token)).Items.Count);
@@ -94,7 +101,9 @@ public sealed class ShopTests(ShopServer server) : IClassFixture<ShopServer>
 
         var answers = await Task.WhenAll(ada.Order("tok_ok", Guid.NewGuid().ToString(), Token), grace.Order("tok_ok", Guid.NewGuid().ToString(), Token));
 
-        Assert.Equal([HttpStatusCode.Created, HttpStatusCode.Conflict], answers.Select(static a => a.StatusCode).Order());
+        // Whoever comes second sees the new stock: the resilience behavior runs the handler again after the conflict.
+        var second = answers.Single(static a => a.StatusCode != HttpStatusCode.Created);
+        await ShouldFail(second, HttpStatusCode.Conflict, "product.sold-out");
         Assert.Equal(0, (await ada.Read<ProductDto>($"/products/{product}", Token)).Stock);
         using var loser = answers[0].StatusCode == HttpStatusCode.Conflict ? server.As("ada") : server.As("grace");
         await loser.DeleteAsync(new Uri($"/cart/{product}", UriKind.Relative), Token);
@@ -240,7 +249,7 @@ public sealed class ShopTests(ShopServer server) : IClassFixture<ShopServer>
     public async Task A_scheduled_message_is_sent_as_an_object()
     {
         await using var scope = server.Services.CreateAsyncScope();
-        object message = new CancelUnpaidOrders(TimeSpan.FromDays(1));
+        object message = new CancelUnpaidOrders(TimeSpan.FromDays(1)); // the type is not known here, as in the job runner
         var response = await scope.ServiceProvider.GetRequiredService<ISender>().Send(message, Token);
         Assert.Null(Assert.IsAssignableFrom<IHasFailure>(response).Failure);
     }
@@ -261,6 +270,50 @@ public sealed class ShopTests(ShopServer server) : IClassFixture<ShopServer>
         using var client = without.CreateClient();
         client.DefaultRequestHeaders.Add("X-Demo-User", "admin");
         await ShouldFail(await client.PostAsync(path, null, Token), HttpStatusCode.ServiceUnavailable, "feature.off");
+    }
+
+    [Fact]
+    public async Task Many_customers_can_buy_the_same_product_at_the_same_time()
+    {
+        var product = await server.NewProduct(10m, 100, Token);
+        string[] users = ["ada", "grace", "admin"];
+        foreach (var user in users)
+        {
+            using var client = server.As(user);
+            await client.PostAsJsonAsync("/cart", new AddToCart(product, 1), Token);
+        }
+
+        var answers = await Task.WhenAll(users.Select(async user =>
+        {
+            using var client = server.As(user);
+            return (await client.Order("tok_ok", Guid.NewGuid().ToString(), Token)).StatusCode;
+        }));
+
+        Assert.All(answers, static status => Assert.Equal(HttpStatusCode.Created, status));
+        using var ada = server.As("ada");
+        Assert.Equal(97, (await ada.Read<ProductDto>($"/products/{product}", Token)).Stock);
+    }
+
+    [Fact]
+    public async Task An_unknown_product_in_the_body_is_answered_with_422()
+    {
+        using var ada = server.As("ada");
+        await ShouldFail(await ada.PostAsJsonAsync("/cart", new AddToCart(Guid.NewGuid(), 1), Token), HttpStatusCode.UnprocessableEntity, "product.unknown");
+    }
+
+    /// <summary>The helpers send a message without HTTP, through the same pipeline and in a scope of its own.</summary>
+    [Fact]
+    public async Task Messages_can_be_sent_without_a_web_request()
+    {
+        var product = await server.NewProduct(10m, 5, Token);
+
+        Assert.Equal(product, (await server.Services.SendInScope(new GetProduct(product), Token)).Value!.Id);
+        await server.Services.PublishInScope(new ShopStarted(), Token);
+        // Nobody is signed in here, so the behavior for streams refuses.
+        var refused = await Assert.ThrowsAsync<RequestFailedException>(() => server.Services.StreamInScope(new ExportOrders(), Token));
+
+        Assert.Equal(FailureKind.Unauthorized, refused.Failure.Kind);
+        Assert.NotEmpty(server.Services.GetRequiredService<MessageRecorder>().Published<ShopStarted>());
     }
 
     private async Task<List<string>> MailsAbout(Guid order)

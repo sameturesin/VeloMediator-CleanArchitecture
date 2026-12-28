@@ -2,6 +2,7 @@ using System.Reflection;
 using Shop.Application;
 using Shop.Contracts;
 using Shop.Domain;
+using Shop.Infrastructure.Persistence;
 using Shop.Mailing;
 using Shop.SharedKernel;
 
@@ -28,6 +29,15 @@ public sealed class ArchitectureTests
         var references = References(typeof(ShopModule).Assembly);
         Assert.DoesNotContain(references, static r => r is "Shop.Infrastructure" or "Shop.Api" or "Shop.Mailing" || r.StartsWith("Npgsql", StringComparison.Ordinal)
             || r.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) || r == "VeloMediator.EntityFrameworkCore");
+    }
+
+    [Fact]
+    public void Only_the_database_projects_know_a_database_product()
+    {
+        foreach (var assembly in (Assembly[])[typeof(ShopDbContext).Assembly, typeof(MailingModule).Assembly])
+        {
+            Assert.DoesNotContain(References(assembly), static r => r.Contains("Npgsql", StringComparison.Ordinal) || r.Contains("SqlServer", StringComparison.Ordinal));
+        }
     }
 
     [Fact]

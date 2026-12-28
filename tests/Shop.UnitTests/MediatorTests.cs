@@ -1,8 +1,12 @@
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Shop.Api.Controllers;
 using Shop.Api.Setup;
+using Shop.Application.Operations;
+using Shop.Application.Orders;
 using Shop.Application.Products;
+using Shop.Domain;
 using Shop.SharedKernel;
 using VeloMediator;
 using VeloMediator.Testing;
@@ -39,6 +43,32 @@ public sealed class MediatorTests
 
         Assert.Equal(404, Assert.IsAssignableFrom<ObjectResult>(response.Result).StatusCode);
         mediator.ShouldNotHavePublished<ProductViewed>();
+        mediator.ShouldNotHaveSent<GetProducts>();
+        Assert.Throws<MessageAssertionException>(() => mediator.ShouldHavePublished<ProductViewed>()); // the message lists what was sent instead
+    }
+
+    [Fact]
+    public async Task A_fake_stream_returns_prepared_items()
+    {
+        ExportedOrder[] orders = [new(Guid.NewGuid(), "ada", OrderStatus.Paid, 10m), new(Guid.NewGuid(), "grace", OrderStatus.Cancelled, 9m)];
+        var mediator = new FakeMediator().SetupStream((ExportOrders _) => orders);
+
+        Assert.Equal(orders, await mediator.Stream(new ExportOrders(), Token).ToListAsync(Token));
+    }
+
+    [Fact]
+    public async Task A_behavior_for_notifications_passes_them_on()
+    {
+        var handled = 0;
+        var next = NotificationPipeline<ShopStarted>.From((_, _) =>
+        {
+            handled++;
+            return default;
+        });
+
+        await new NotificationLogBehavior<ShopStarted>(NullLogger<NotificationLog>.Instance).Handle(new ShopStarted(), next, Token);
+
+        Assert.Equal(1, handled);
     }
 
     [Theory]

@@ -1,29 +1,30 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Shop.Application.Orders;
 using Shop.Application.Products;
+using Testcontainers.MsSql;
 using Testcontainers.PostgreSql;
 using VeloMediator.Testing;
 
 namespace Shop.IntegrationTests;
 
-/// <summary>The whole application with a real PostgreSQL. Without Docker the tests fail; they are never skipped.</summary>
-public sealed class ShopServer : WebApplicationFactory<Program>, IAsyncLifetime
+/// <summary>The whole application with a real database. Without Docker the tests fail; they are never skipped.</summary>
+public abstract class ShopServer(string database, DockerContainer container, Func<string> connectionString) : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
-    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
-
-    public async ValueTask InitializeAsync() => await _database.StartAsync();
+    public async ValueTask InitializeAsync() => await container.StartAsync();
 
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await _database.DisposeAsync();
+        await container.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
     public HttpClient As(string user)
@@ -44,10 +45,38 @@ public sealed class ShopServer : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
         .UseEnvironment("Development")
-        .UseSetting("ConnectionStrings:Shop", _database.GetConnectionString())
+        .UseSetting("Database", database)
+        .UseSetting($"ConnectionStrings:{database}", connectionString())
         .UseSetting("Outbox:MaxAttempts", "3")
         .UseSetting("Outbox:RetryDelay", "00:00:00.100")
         .ConfigureServices(static services => services.RecordMessages()); // the messages still reach their handlers
+}
+
+public sealed class PostgreSqlShop : ShopServer
+{
+    public PostgreSqlShop()
+        : this(new PostgreSqlBuilder("postgres:17-alpine").Build())
+    {
+    }
+
+    private PostgreSqlShop(PostgreSqlContainer container)
+        : base("PostgreSql", container, container.GetConnectionString)
+    {
+    }
+}
+
+public sealed class SqlServerShop : ShopServer
+{
+    public SqlServerShop()
+        : this(new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build())
+    {
+    }
+
+    // The database "shop" does not exist yet. The migrations create it.
+    private SqlServerShop(MsSqlContainer container)
+        : base("SqlServer", container, () => container.GetConnectionString().Replace("Database=master", "Database=shop", StringComparison.OrdinalIgnoreCase))
+    {
+    }
 }
 
 internal static class ShopClient
