@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- Interfaces only, without any dependency of its own. -->
+    <PackageReference Include="VeloMediator.Abstractions" />
+  </ItemGroup>
+</Project>
