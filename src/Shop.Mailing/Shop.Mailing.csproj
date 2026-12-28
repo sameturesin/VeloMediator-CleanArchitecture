@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Shop.Contracts/Shop.Contracts.csproj" />
+    <ProjectReference Include="../Shop.SharedKernel/Shop.SharedKernel.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="VeloMediator" />
+    <PackageReference Include="VeloMediator.AspNetCore" />
+    <PackageReference Include="VeloMediator.EntityFrameworkCore" />
+  </ItemGroup>
+</Project>
