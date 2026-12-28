@@ -10,8 +10,11 @@ public sealed record ProductDto(Guid Id, string Name, decimal Price, int Stock);
 
 public sealed record ProductPage(int Page, IReadOnlyList<ProductDto> Products);
 
-/// <summary>The same for everyone, so all users share one stored response.</summary>
-[Cached(CacheScope.Everyone, ExpirationSeconds = 300, Tags = [CacheTags.Products, CacheTags.Stock])]
+/// <summary>
+/// The same for everyone, so all users share one stored response. A server that did not run the command, and so did not hear that the
+/// response became invalid, keeps it in its own memory for at most 10 seconds.
+/// </summary>
+[Cached(CacheScope.Everyone, ExpirationSeconds = 300, LocalExpirationSeconds = 10, Tags = [CacheTags.Products, CacheTags.Stock])]
 public sealed partial record GetProducts(int Page) : IShopQuery<ProductPage>, ICacheKey
 {
     public const int PageSize = 20;

@@ -8,9 +8,11 @@ using VeloMediator.Behaviors;
 namespace Shop.Application.Orders;
 
 /// <summary>
-/// Orders what is in the cart. A second request with the same key gets the first answer and orders nothing.
+/// Orders what is in the cart. A second request with the same key gets the first answer and orders nothing. That also makes retries safe:
+/// when another customer buys the same product at the same moment, the handler runs again with the new stock.
 /// </summary>
 [RequirePermission(Permissions.Shop)]
+[Resilience(Retries = 5)]
 [InvalidatesCache(CacheTags.Stock, CacheTags.Orders)]
 public sealed partial record PlaceOrder(string IdempotencyKey, string Address, string PaymentToken) : IShopCommand<Guid>, IIdempotent;
 
@@ -36,13 +38,13 @@ internal sealed class PlaceOrderHandler(IShopDb db, IRequestUser user, TimeProvi
 
         var ids = cart.Lines.Select(static l => l.ProductId).ToArray();
         var products = await db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(static p => p.Id, cancellationToken);
-        foreach (var line in cart.Lines)
+        FailureDetail[] missing = [.. cart.Lines
+            .Where(l => !products[l.ProductId].Take(l.Quantity))
+            .Select(l => new FailureDetail(products[l.ProductId].Name, "sold-out", $"{products[l.ProductId].Stock} left, {l.Quantity} in the cart."))];
+        if (missing.Length > 0)
         {
-            if (!products[line.ProductId].Take(line.Quantity))
-            {
-                // A failure takes everything back, also the pieces that were taken before.
-                return new Failure(FailureKind.Conflict, "product.sold-out", $"There are not enough pieces of {products[line.ProductId].Name}.");
-            }
+            // A failure takes everything back, also the pieces of the other products.
+            return new Failure(FailureKind.Conflict, "product.sold-out", "There are not enough pieces.", missing);
         }
 
         var order = Order.Place(

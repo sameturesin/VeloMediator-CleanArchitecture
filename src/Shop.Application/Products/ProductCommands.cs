@@ -33,8 +33,12 @@ internal sealed class CreateProductHandler(IShopDb db) : IRequestHandler<CreateP
     }
 }
 
-/// <summary>Makes the lists invalid, and of the single products only this one.</summary>
+/// <summary>
+/// Makes the lists invalid, and of the single products only this one. Setting the same price twice changes nothing, so the command may be
+/// repeated when an order changed the product at the same moment.
+/// </summary>
 [RequirePermission(Permissions.ManageProducts)]
+[Resilience(Retries = 3)]
 [InvalidatesCache(CacheTags.Products)]
 public sealed partial record ChangePrice(Guid ProductId, decimal Price) : IShopCommand<Unit>, ICacheTags
 {
