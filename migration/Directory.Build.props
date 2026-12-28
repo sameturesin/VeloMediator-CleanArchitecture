@@ -1,0 +1,9 @@
+<Project>
+  <!-- These two small programs stand alone. They do not use the settings and package versions of the shop. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
