@@ -45,8 +45,8 @@ internal static class OperationServices
         => services.AddHealthChecks().AddDbContextCheck<ShopDbContext>().AddCheck<OutboxHealthCheck>("outbox");
 
     /// <summary>
-    /// One trace shows the web request, the command, and the outbox handler that charged the payment later. The address of the receiver is in the
-    /// standard variable <c>OTEL_EXPORTER_OTLP_ENDPOINT</c>. Without it nothing is sent.
+    /// One trace shows the web request, the command, the outbox handler that charged the payment later, and the mail after it. The address of the
+    /// receiver is in the standard variable <c>OTEL_EXPORTER_OTLP_ENDPOINT</c>. Without it nothing is sent.
     /// </summary>
     public static void AddShopTelemetry(this IHostApplicationBuilder builder)
     {
