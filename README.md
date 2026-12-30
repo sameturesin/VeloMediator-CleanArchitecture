@@ -144,7 +144,7 @@ The build writes [message-map.md](src/Shop.Api/message-map.md): every message wi
 | Cache made invalid by a command, or by a notification handler | [`ChangePrice`](src/Shop.Application/Products/ProductCommands.cs), [`ForgetCachedOrders`](src/Shop.Application/Orders/ForgetCachedOrders.cs) |
 | Retries of a command after a conflict | [`PlaceOrder`](src/Shop.Application/Orders/PlaceOrder.cs), [`ChangePrice`](src/Shop.Application/Products/ProductCommands.cs) |
 | Limit for slow requests, general time limit, which errors are repeated | [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs) |
-| Retries, time limit and circuit breaker | [`TrackOrder`](src/Shop.Application/Orders/OrderQueries.cs) with the pipeline in [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs) |
+| Circuit breaker, retries and a time limit for another service | [`TrackOrder`](src/Shop.Application/Orders/OrderQueries.cs) with the settings in [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs) |
 | Audit table | [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs), [`ShopDbContext`](src/Shop.Infrastructure/Persistence/ShopDbContext.cs) |
 | Own behavior for all requests, as a singleton | [`KnownErrorsBehavior`](src/Shop.Infrastructure/KnownErrorsBehavior.cs) |
 | Own behavior for some requests | [`ThrottleBehavior`](src/Shop.SharedKernel/ThrottleBehavior.cs) |
@@ -192,7 +192,7 @@ Build the solution once before, so that the templates find the namespace of the 
 
 ```shell
 dotnet build
-dotnet new install VeloMediator.Templates@1.0.0
+dotnet new install VeloMediator.Templates@1.1.0
 cd src/Shop.Application
 dotnet new velo-command -n WriteReview --response "Result<Guid>" -o Reviews
 dotnet new velo-query -n GetReviews --response "Result<string>" -o Reviews

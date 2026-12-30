@@ -48,8 +48,8 @@ public static class ShopInfrastructure
                 MaxRetryAttempts = 2,
                 Delay = TimeSpan.FromMilliseconds(200),
                 UseJitter = true,
-            })
-            .AddCircuitBreaker(new() { ShouldHandle = new PredicateBuilder().Handle<HttpRequestException>() }));
+            }));
+        services.Configure<RequestCircuitBreakerOptions>(static o => o.For("carrier", static carrier => carrier.BreakDuration = TimeSpan.FromSeconds(15)));
 
         return services
             .AddScoped<IShopDb>(static p => p.GetRequiredService<ShopDbContext>())

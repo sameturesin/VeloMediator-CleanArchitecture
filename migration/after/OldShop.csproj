@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <!-- The last version under the Apache license. -->
-    <PackageReference Include="VeloMediator" Version="1.0.0" />
+    <PackageReference Include="VeloMediator" Version="1.1.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
   </ItemGroup>
 </Project>

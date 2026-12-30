@@ -6,161 +6,161 @@
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Application.Carts.AddToCartHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Carts.RemoveFromCart",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Application.Carts.RemoveFromCartHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Operations.RetryAllMessages",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<int>",
       "handlers": [{ "type": "Shop.Application.Operations.RetryAllMessagesHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Operations.RetryMessage",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Application.Operations.RetryMessageHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.CancelOrder",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Application.Orders.CancelOrderHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.CancelUnpaidOrders",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<int>",
       "handlers": [{ "type": "Shop.Application.Orders.CancelUnpaidOrdersHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.PlaceOrder",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<System.Guid>",
       "handlers": [{ "type": "Shop.Application.Orders.PlaceOrderHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Products.ChangePrice",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Application.Products.ChangePriceHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Products.CreateProduct",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<System.Guid>",
       "handlers": [{ "type": "Shop.Application.Products.CreateProductHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Reports.RequestSalesReport",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Application.Reports.RequestSalesReportHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Mailing.ResendMail",
       "kind": "command",
       "response": "Shop.SharedKernel.Result<VeloMediator.Unit>",
       "handlers": [{ "type": "Shop.Mailing.ResendMailHandler", "assembly": "Shop.Mailing", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "Shop.SharedKernel.ThrottleBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuditBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "Shop.SharedKernel.ThrottleBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.TransactionBehavior<TRequest, TResponse>", "VeloMediator.EntityFrameworkCore.IdempotencyBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Carts.GetCart",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<Shop.Application.Carts.CartDto>",
       "handlers": [{ "type": "Shop.Application.Carts.GetCartHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Operations.GetUndeliveredMessages",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<System.Collections.Generic.IReadOnlyList<Shop.Application.UndeliveredMessage>>",
       "handlers": [{ "type": "Shop.Application.Operations.GetUndeliveredMessagesHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.GetMyOrders",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<System.Collections.Generic.IReadOnlyList<Shop.Application.Orders.OrderDto>>",
       "handlers": [{ "type": "Shop.Application.Orders.GetMyOrdersHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.GetOrder",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<Shop.Application.Orders.OrderDto>",
       "handlers": [{ "type": "Shop.Application.Orders.GetOrderHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.GetOrderHistory",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<System.Collections.Generic.IReadOnlyList<Shop.Application.Orders.OrderHistoryLine>>",
       "handlers": [{ "type": "Shop.Application.Orders.GetOrderHistoryHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.TrackOrder",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<string>",
       "handlers": [{ "type": "Shop.Application.Orders.TrackOrderHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Products.GetMyPrices",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<System.Collections.Generic.IReadOnlyDictionary<string, decimal>>",
       "handlers": [{ "type": "Shop.Application.Products.GetMyPricesHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Products.GetProduct",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<Shop.Application.Products.ProductDto>",
       "handlers": [{ "type": "Shop.Application.Products.GetProductHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Products.GetProducts",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<Shop.Application.Products.ProductPage>",
       "handlers": [{ "type": "Shop.Application.Products.GetProductsHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Reports.GetSalesReport",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<Shop.Application.Reports.SalesReportDto>",
       "handlers": [{ "type": "Shop.Application.Reports.GetSalesReportHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Mailing.GetSentMails",
       "kind": "query",
       "response": "Shop.SharedKernel.Result<System.Collections.Generic.IReadOnlyList<Shop.Mailing.MailDto>>",
       "handlers": [{ "type": "Shop.Mailing.GetSentMailsHandler", "assembly": "Shop.Mailing", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Products.CalculateShipping",
       "kind": "request",
       "response": "Shop.Application.Products.ShippingCost",
       "handlers": [{ "type": "Shop.Application.Products.CalculateShippingHandler", "assembly": "Shop.Application", "publishes": [] }],
-      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
+      "behaviors": ["VeloMediator.Behaviors.LoggingBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ValidationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.AuthorizationBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.FeatureBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CachingBehavior<TRequest, TResponse>", "Shop.Infrastructure.KnownErrorsBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.CircuitBreakerBehavior<TRequest, TResponse>", "VeloMediator.Behaviors.ResilienceBehavior<TRequest, TResponse>"]
     },
     {
       "message": "Shop.Application.Orders.ExportOrders",

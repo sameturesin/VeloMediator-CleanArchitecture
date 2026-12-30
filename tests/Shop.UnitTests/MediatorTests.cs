@@ -95,6 +95,26 @@ public sealed class MediatorTests
         Assert.Equal(3, handled);
     }
 
+    [Fact]
+    public async Task A_service_that_keeps_failing_is_not_asked_any_more()
+    {
+        var asked = 0;
+        var next = RequestPipeline<TrackOrder, Result<string>>.From(
+            (_, _) =>
+            {
+                asked++;
+                throw new HttpRequestException("The carrier does not answer.");
+            },
+            failure => failure);
+        var behavior = new CircuitBreakerBehavior<TrackOrder, Result<string>>(Options.Create(new RequestCircuitBreakerOptions { MinimumThroughput = 2 }), NullLogger<CircuitBreakerLog>.Instance);
+        var request = new TrackOrder(Guid.NewGuid());
+        await Assert.ThrowsAsync<HttpRequestException>(async () => await behavior.Handle(request, next, Token));
+        await Assert.ThrowsAsync<HttpRequestException>(async () => await behavior.Handle(request, next, Token));
+
+        Assert.Equal("circuit.open", (await behavior.Handle(request, next, Token)).Failure?.Code);
+        Assert.Equal(2, asked);
+    }
+
     /// <summary>The time limit is for each item. A reader may take as long as it wants, but a handler that hangs is stopped.</summary>
     [Fact]
     public async Task A_stream_that_hangs_is_stopped()

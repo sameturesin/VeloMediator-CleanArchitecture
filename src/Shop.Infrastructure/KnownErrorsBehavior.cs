@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Polly.CircuitBreaker;
 using VeloMediator;
 using VeloMediator.EntityFrameworkCore;
 
@@ -26,7 +25,7 @@ public sealed class KnownErrorsBehavior<TRequest, TResponse> : IPipelineBehavior
         {
             return next.Fail(new Failure(FailureKind.Unavailable, "outcome-unknown", "The connection was lost while saving. Send the request again with the same key."));
         }
-        catch (Exception e) when (e is HttpRequestException or BrokenCircuitException)
+        catch (HttpRequestException)
         {
             return next.Fail(new Failure(FailureKind.Unavailable, "partner.unavailable", "Another service does not answer. Please try again later."));
         }

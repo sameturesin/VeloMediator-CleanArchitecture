@@ -32,6 +32,7 @@ builder.Services.AddMediator(static m => m
     .AddBehavior(typeof(ThrottleBehavior<,>))            // only requests with IThrottled
     .AddBehavior(typeof(CachingBehavior<,>))             // [Cached] and [InvalidatesCache]
     .AddBehavior(typeof(KnownErrorsBehavior<,>), ServiceLifetime.Singleton) // exceptions with a meaning become failures
+    .AddBehavior(typeof(CircuitBreakerBehavior<,>))      // [CircuitBreaker]: does not ask a service that keeps failing
     .AddBehavior(typeof(ResilienceBehavior<,>))          // time limits, and [Resilience]
     .AddBehavior(typeof(TransactionBehavior<,>))         // commands: save and commit, or take everything back
     .AddBehavior(typeof(IdempotencyBehavior<,>))         // IIdempotent: the second click gets the first answer

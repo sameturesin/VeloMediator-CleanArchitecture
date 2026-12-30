@@ -47,8 +47,9 @@ internal sealed class GetMyOrdersHandler(IShopDb db, IRequestUser user) : IReque
     }
 }
 
-/// <summary>Asks another company, so it uses the resilience pipeline "carrier", which the infrastructure defines.</summary>
+/// <summary>Asks another company, so it uses the resilience pipeline "carrier", which the infrastructure defines. While the carrier is down, the circuit answers at once.</summary>
 [RequirePermission(Permissions.Shop)]
+[CircuitBreaker("carrier")]
 [Resilience(Pipeline = "carrier")]
 public sealed partial record TrackOrder(Guid Id) : IShopQuery<string>;
 
