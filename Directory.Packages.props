@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <VeloMediatorVersion>1.0.0-preview.2</VeloMediatorVersion>
+    <VeloMediatorVersion>1.0.0-preview.3</VeloMediatorVersion>
   </PropertyGroup>
   <ItemGroup Label="VeloMediator">
     <PackageVersion Include="VeloMediator" Version="$(VeloMediatorVersion)" />

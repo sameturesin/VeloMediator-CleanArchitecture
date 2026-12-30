@@ -184,7 +184,7 @@ Build the solution once before, so that the templates find the namespace of the 
 
 ```shell
 dotnet build
-dotnet new install VeloMediator.Templates@1.0.0-preview.2
+dotnet new install VeloMediator.Templates@1.0.0-preview.3
 cd src/Shop.Application
 dotnet new velo-command -n WriteReview --response "Result<Guid>" -o Reviews
 dotnet new velo-query -n GetReviews --response "Result<string>" -o Reviews
