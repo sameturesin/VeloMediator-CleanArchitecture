@@ -6,36 +6,35 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using Shop.Infrastructure.Persistence;
 using Shop.Mailing;
-using Shop.SharedKernel;
+using VeloMediator.Behaviors;
 using VeloMediator.EntityFrameworkCore;
 
 namespace Shop.Api.Setup;
 
-/// <summary>A change of the configuration works at once, without a restart.</summary>
+/// <summary>A change of the configuration works at once, without a restart. A feature that is not in the configuration is off.</summary>
 internal sealed class FeaturesFromConfiguration(IConfiguration configuration) : IFeatureSwitches
 {
-    public bool IsOn(string feature) => configuration.GetValue($"Features:{feature}", defaultValue: true);
+    public ValueTask<bool> IsOn(string feature, CancellationToken cancellationToken) => new(configuration.GetValue<bool>($"Features:{feature}"));
 }
 
 /// <summary>
 /// A message that was given up waits for a person, so somebody must hear about it. So must they when messages wait for a long time,
-/// because then no worker is running.
+/// because then no worker is running. The metrics <c>velomediator.outbox.*</c> show the same numbers.
 /// </summary>
-internal sealed class OutboxHealthCheck(ShopDbContext shop, MailingDbContext mailing, TimeProvider clock) : IHealthCheck
+internal sealed class OutboxHealthCheck(ShopDbContext shop, MailingDbContext mailing) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        var late = clock.GetUtcNow() - TimeSpan.FromMinutes(15);
-        var (lost, waiting) = (0, 0);
         foreach (var db in (DbContext[])[shop, mailing])
         {
-            lost += await db.Set<OutboxEntry>().CountAsync(static e => e.GivenUpAt != null, cancellationToken);
-            waiting += await db.Set<OutboxEntry>().CountAsync(e => e.DeliveredAt == null && e.GivenUpAt == null && e.CreatedAt < late, cancellationToken);
+            var status = await db.GetOutboxStatusAsync(cancellationToken);
+            if (status.GivenUp > 0 || status.OldestWaiting > TimeSpan.FromMinutes(15))
+            {
+                return HealthCheckResult.Degraded($"{status.GivenUp} messages could not be delivered, the oldest of the others has been waiting for {status.OldestWaiting}.");
+            }
         }
 
-        return lost + waiting == 0
-            ? HealthCheckResult.Healthy()
-            : HealthCheckResult.Degraded($"{lost} messages could not be delivered, {waiting} have been waiting for more than 15 minutes.");
+        return HealthCheckResult.Healthy();
     }
 }
 

@@ -23,6 +23,8 @@ namespace Shop.Database.SqlServer.Migrations.Shop
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("OutboxPositions", "shop");
+
             modelBuilder.Entity("Shop.Domain.Cart", b =>
                 {
                     b.Property<string>("CustomerId")
@@ -83,6 +85,29 @@ namespace Shop.Database.SqlServer.Migrations.Shop
                     b.ToTable("Orders", "shop");
                 });
 
+            modelBuilder.Entity("Shop.Domain.OrderHistoryEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("What")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderHistory", "shop");
+                });
+
             modelBuilder.Entity("Shop.Domain.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -141,6 +166,54 @@ namespace Shop.Database.SqlServer.Migrations.Shop
                     b.HasKey("Day");
 
                     b.ToTable("SalesReports", "shop");
+                });
+
+            modelBuilder.Entity("VeloMediator.EntityFrameworkCore.AuditTableEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Command")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<double>("DurationMilliseconds")
+                        .HasColumnType("float");
+
+                    b.Property<string>("GroupId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("TraceId")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("UserId", "StartedAt");
+
+                    b.ToTable("AuditEntries", "shop");
                 });
 
             modelBuilder.Entity("VeloMediator.EntityFrameworkCore.IdempotencyEntry", b =>
@@ -211,6 +284,9 @@ namespace Shop.Database.SqlServer.Migrations.Shop
                     b.Property<DateTimeOffset?>("GivenUpAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("GroupId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("LastError")
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
@@ -223,14 +299,24 @@ namespace Shop.Database.SqlServer.Migrations.Shop
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("OrderingKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Payload")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("Position")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TraceParent")
                         .HasMaxLength(55)
                         .IsUnicode(false)
                         .HasColumnType("varchar(55)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -238,7 +324,50 @@ namespace Shop.Database.SqlServer.Migrations.Shop
 
                     b.HasIndex("DueAt");
 
+                    b.HasIndex("OrderingKey", "DeliveredAt", "Position");
+
                     b.ToTable("OutboxMessages", "shop");
+                });
+
+            modelBuilder.Entity("VeloMediator.EntityFrameworkCore.RecurringCommandEntry", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FailedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("PlannedFor")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Schedule")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("SucceededAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("RecurringCommands", "shop");
                 });
 
             modelBuilder.Entity("Shop.Domain.Cart", b =>
@@ -305,6 +434,15 @@ namespace Shop.Database.SqlServer.Migrations.Shop
                         });
 
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Shop.Domain.OrderHistoryEntry", b =>
+                {
+                    b.HasOne("Shop.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

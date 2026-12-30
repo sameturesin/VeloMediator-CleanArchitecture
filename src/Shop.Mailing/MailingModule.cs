@@ -15,11 +15,11 @@ namespace Shop.Mailing;
 /// the methods below.
 /// </summary>
 /// <remarks>
-/// <see cref="FeatureBehavior{TRequest,TResponse}"/> has a constraint of its own, and the application cannot name the internal messages
+/// <see cref="ThrottleBehavior{TRequest,TResponse}"/> has a constraint of its own, and the application cannot name the internal messages
 /// that fulfill it. So the module prepares it. Without this line the build fails with VMED020.
 /// </remarks>
 [MediatorModule]
-[ModuleBehavior(typeof(FeatureBehavior<,>))]
+[ModuleBehavior(typeof(ThrottleBehavior<,>))]
 public sealed partial class MailingModule;
 
 public static class Mailing

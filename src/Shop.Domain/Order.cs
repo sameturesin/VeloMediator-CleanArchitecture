@@ -91,12 +91,18 @@ public sealed class OrderLine(Guid productId, string productName, int quantity, 
 
 public sealed record OrderedPieces(Guid ProductId, int Quantity);
 
+/// <summary>Something that happened to an order. Its history contains all of them.</summary>
+public interface IOrderEvent : IDomainEvent
+{
+    Guid OrderId { get; }
+}
+
 // An IDomainEvent is handled inside the transaction. If a handler fails, the whole command is taken back.
-public sealed record OrderPlaced(Guid OrderId, string CustomerId, IReadOnlyList<OrderedPieces> Pieces) : IDomainEvent;
+public sealed record OrderPlaced(Guid OrderId, string CustomerId, IReadOnlyList<OrderedPieces> Pieces) : IOrderEvent;
 
-public sealed record OrderPaid(Guid OrderId, string CustomerId, decimal Total) : IDomainEvent;
+public sealed record OrderPaid(Guid OrderId, string CustomerId, decimal Total) : IOrderEvent;
 
-public sealed record OrderCancelled(Guid OrderId, string CustomerId, string Reason, IReadOnlyList<OrderedPieces> Pieces) : IDomainEvent;
+public sealed record OrderCancelled(Guid OrderId, string CustomerId, string Reason, IReadOnlyList<OrderedPieces> Pieces) : IOrderEvent;
 
 /// <summary>An <see cref="IOutboxMessage"/> is stored in the same commit and handled afterwards, at least once.</summary>
 [MessageName("shop.payment-due.v1")]

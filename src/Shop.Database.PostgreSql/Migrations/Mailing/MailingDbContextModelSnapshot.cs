@@ -23,6 +23,8 @@ namespace Shop.Database.PostgreSql.Migrations.Mailing
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("OutboxPositions", "mailing");
+
             modelBuilder.Entity("Shop.Mailing.SentMail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -114,6 +116,9 @@ namespace Shop.Database.PostgreSql.Migrations.Mailing
                     b.Property<DateTimeOffset?>("GivenUpAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("GroupId")
+                        .HasColumnType("text");
+
                     b.Property<string>("LastError")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
@@ -126,20 +131,32 @@ namespace Shop.Database.PostgreSql.Migrations.Mailing
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("OrderingKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Payload")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<long?>("Position")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TraceParent")
                         .HasMaxLength(55)
                         .IsUnicode(false)
                         .HasColumnType("character varying(55)");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DeliveredAt");
 
                     b.HasIndex("DueAt");
+
+                    b.HasIndex("OrderingKey", "DeliveredAt", "Position");
 
                     b.ToTable("OutboxMessages", "mailing");
                 });

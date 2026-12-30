@@ -38,7 +38,7 @@ jobs:
         run: |
           dotnet tool restore
           for database in PostgreSql SqlServer; do
-            for context in ShopDbContext AuditDbContext MailingDbContext; do
+            for context in ShopDbContext MailingDbContext; do
               Database=$database dotnet ef migrations has-pending-model-changes --no-build --configuration Release --context $context --project src/Shop.Database.$database --startup-project src/Shop.Api
             done
           done

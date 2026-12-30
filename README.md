@@ -3,7 +3,7 @@
 [![CI](https://github.com/sameturesin/VeloMediator-CleanArchitecture/actions/workflows/ci.yml/badge.svg)](https://github.com/sameturesin/VeloMediator-CleanArchitecture/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-A small shop with products, a cart, orders, payments and mails. It shows [VeloMediator](https://github.com/sameturesin/VeloMediator) in a .NET 10 web API with Clean Architecture, EF Core, and PostgreSQL or SQL Server. All eight packages are in use, and they come from [nuget.org](https://www.nuget.org/packages/VeloMediator), as they would in your application.
+A small shop with products, a cart, orders, payments and mails. It shows [VeloMediator](https://github.com/sameturesin/VeloMediator) in a .NET 10 web API with Clean Architecture, EF Core, and PostgreSQL or SQL Server. All nine packages are in use, and they come from [nuget.org](https://www.nuget.org/packages/VeloMediator), as they would in your application.
 
 - [Run it](#run-it)
 - [What happens when you order](#what-happens-when-you-order)
@@ -64,7 +64,7 @@ sequenceDiagram
     Note over A: validate, check the permission, begin a transaction
     A->>A: take pieces from the stock, create the order
     A->>A: OrderPlaced (domain event) empties the cart
-    A->>D: one commit: order, stock, cart, PaymentDue, stored answer
+    A->>D: one commit: order, history, stock, cart, PaymentDue, reminder for later, stored answer
     A->>C: 201 Created
     W->>D: read PaymentDue
     W->>W: charge the payment, mark the order as paid
@@ -96,8 +96,8 @@ flowchart TD
 | Project | Contains | Knows of VeloMediator |
 |---|---|---|
 | [Shop.Domain](src/Shop.Domain) | Entities, their rules and events | the interfaces |
-| [Shop.Application](src/Shop.Application) | Messages, handlers, validators, ports | `VeloMediator` |
-| [Shop.Infrastructure](src/Shop.Infrastructure) | EF Core, audit table, simulated partners | `.Behaviors`, `.EntityFrameworkCore` |
+| [Shop.Application](src/Shop.Application) | Messages, handlers, validators, ports | `VeloMediator`, `.Behaviors` |
+| [Shop.Infrastructure](src/Shop.Infrastructure) | EF Core, simulated partners | `.Behaviors`, `.EntityFrameworkCore` |
 | [Shop.Database.PostgreSql](src/Shop.Database.PostgreSql), [Shop.Database.SqlServer](src/Shop.Database.SqlServer) | The connection and the migrations. You need only one of them | nothing |
 | [Shop.Mailing](src/Shop.Mailing) | A second module with a database context of its own. Its messages are internal | `VeloMediator`, `.AspNetCore`, `.EntityFrameworkCore` |
 | [Shop.Contracts](src/Shop.Contracts) | Messages from the shop to other modules | the interfaces |
@@ -116,7 +116,8 @@ The build writes [message-map.md](src/Shop.Api/message-map.md): every message wi
 | Command and query | [`CreateProduct`](src/Shop.Application/Products/ProductCommands.cs), [`GetProduct`](src/Shop.Application/Products/ProductQueries.cs) |
 | Request that is neither, as a struct, with a singleton handler | [`CalculateShipping`](src/Shop.Application/Products/CalculateShipping.cs) |
 | Stream | [`ExportOrders`](src/Shop.Application/Orders/OrderQueries.cs) |
-| `Send(object)` | [scheduled jobs](src/Shop.Api/Setup/ScheduledJobs.cs) |
+| One handler class for many types | [`WriteOrderHistory`](src/Shop.Application/Orders/OrderHistory.cs) |
+| `Send(object)` | [`A_message_can_be_sent_as_an_object`](tests/Shop.IntegrationTests/ShopTests.cs) |
 | Failures without exceptions, with details | [`Result<T>`](src/Shop.SharedKernel/Result.cs), [`PlaceOrder`](src/Shop.Application/Orders/PlaceOrder.cs) |
 | Scoped, singleton and transient handlers | most handlers, [`CalculateShippingHandler`](src/Shop.Application/Products/CalculateShipping.cs), [`FingerprintHandler`](tools/Shop.CatalogCheck/Messages.cs) |
 | Several modules, internal messages | [`MailingModule`](src/Shop.Mailing/MailingModule.cs) |
@@ -136,17 +137,19 @@ The build writes [message-map.md](src/Shop.Api/message-map.md): every message wi
 |---|---|
 | Order of the pipeline | [Program.cs](src/Shop.Api/Program.cs) |
 | Validation with FluentValidation | [`PlaceOrderValidator`](src/Shop.Application/Orders/PlaceOrder.cs) |
-| Permissions, also for streams | [`ClaimPermissions`](src/Shop.Api/Setup/DemoSignIn.cs) |
+| User and permissions from the claims, also for streams | [DemoSignIn.cs](src/Shop.Api/Setup/DemoSignIn.cs) |
+| Feature switches | [`ResendMail`](src/Shop.Mailing/MailRequests.cs), [`FeaturesFromConfiguration`](src/Shop.Api/Setup/Operations.cs) |
 | Cache for everyone, for a group, for a user | [`GetProducts`, `GetMyPrices`](src/Shop.Application/Products/ProductQueries.cs), [`GetMyOrders`](src/Shop.Application/Orders/OrderQueries.cs) |
 | Shorter time in the memory of each server | [`GetProducts`](src/Shop.Application/Products/ProductQueries.cs) |
 | Cache made invalid by a command, or by a notification handler | [`ChangePrice`](src/Shop.Application/Products/ProductCommands.cs), [`ForgetCachedOrders`](src/Shop.Application/Orders/ForgetCachedOrders.cs) |
 | Retries of a command after a conflict | [`PlaceOrder`](src/Shop.Application/Orders/PlaceOrder.cs), [`ChangePrice`](src/Shop.Application/Products/ProductCommands.cs) |
 | Limit for slow requests, general time limit, which errors are repeated | [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs) |
 | Retries, time limit and circuit breaker | [`TrackOrder`](src/Shop.Application/Orders/OrderQueries.cs) with the pipeline in [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs) |
-| Audit | [`AuditTable`](src/Shop.Infrastructure/Persistence/AuditTable.cs) |
+| Audit table | [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs), [`ShopDbContext`](src/Shop.Infrastructure/Persistence/ShopDbContext.cs) |
 | Own behavior for all requests, as a singleton | [`KnownErrorsBehavior`](src/Shop.Infrastructure/KnownErrorsBehavior.cs) |
-| Own behavior for some requests | [`FeatureBehavior`](src/Shop.SharedKernel/FeatureBehavior.cs) |
-| Own behaviors for streams and notifications | [Behaviors.cs](src/Shop.Api/Setup/Behaviors.cs) |
+| Own behavior for some requests | [`ThrottleBehavior`](src/Shop.SharedKernel/ThrottleBehavior.cs) |
+| Own behavior for notifications | [Behaviors.cs](src/Shop.Api/Setup/Behaviors.cs) |
+| Log, permissions and time limit for streams | [Program.cs](src/Shop.Api/Program.cs) |
 
 ### EF Core
 
@@ -155,13 +158,17 @@ The build writes [message-map.md](src/Shop.Api/message-map.md): every message wi
 | One transaction for each command | every command; `SaveChanges` is not called in their handlers |
 | Domain events inside the transaction | [`Order`](src/Shop.Domain/Order.cs), [`PutPiecesBack`](src/Shop.Application/Orders/CancelOrder.cs) |
 | Outbox, from an entity or directly | [`PaymentDue`](src/Shop.Domain/Order.cs), [`RequestSalesReport`](src/Shop.Application/Reports/SalesReports.cs) |
+| Outbox message for later | [`PlanPaymentReminder`](src/Shop.Application/Orders/RemindAboutPayment.cs) |
+| Outbox messages in order | [`OrderPaidMessage`](src/Shop.Contracts/OrderMessages.cs) |
+| A changed message that stored ones cannot follow is a warning | [stored-messages.txt](src/Shop.Application/stored-messages.txt) |
+| Recurring command, on one server at a time | [ScheduledJobs.cs](src/Shop.Api/Setup/ScheduledJobs.cs) |
 | Inbox: the work in the database happens once | [`MailAboutOrders`](src/Shop.Mailing/OrderMails.cs) |
 | Idempotent command | [`PlaceOrder`](src/Shop.Application/Orders/PlaceOrder.cs) |
 | Two contexts in one application | [ShopInfrastructure.cs](src/Shop.Infrastructure/ShopInfrastructure.cs), [MailingModule.cs](src/Shop.Mailing/MailingModule.cs) |
 | PostgreSQL and SQL Server | [Shop.Database.PostgreSql](src/Shop.Database.PostgreSql), [Shop.Database.SqlServer](src/Shop.Database.SqlServer) |
 | Settings of the outbox worker | [appsettings.json](src/Shop.Api/appsettings.json) |
 | Connection lost during the commit | [`KnownErrorsBehavior`](src/Shop.Infrastructure/KnownErrorsBehavior.cs) |
-| Undelivered messages: list, retry, health check | [UndeliveredMessages.cs](src/Shop.Application/Operations/UndeliveredMessages.cs), [`OutboxHealthCheck`](src/Shop.Api/Setup/Operations.cs) |
+| Undelivered messages: list, retry one or all, health check | [UndeliveredMessages.cs](src/Shop.Application/Operations/UndeliveredMessages.cs), [`OutboxHealthCheck`](src/Shop.Api/Setup/Operations.cs) |
 
 ### Web, build and tests
 
@@ -169,6 +176,7 @@ The build writes [message-map.md](src/Shop.Api/message-map.md): every message wi
 |---|---|
 | ProblemDetails in minimal APIs and controllers | [Endpoints](src/Shop.Api/Endpoints), [`ProductsController`](src/Shop.Api/Controllers/ProductsController.cs) |
 | Another status than the usual one | [CartEndpoints.cs](src/Shop.Api/Endpoints/CartEndpoints.cs) |
+| Queries as tools for an AI model | [`GetMyOrders`](src/Shop.Application/Orders/OrderQueries.cs), [Assistant.cs](src/Shop.Api/Setup/Assistant.cs) |
 | Traces and metrics with OpenTelemetry | [Operations.cs](src/Shop.Api/Setup/Operations.cs) |
 | Interceptors | [Shop.Api.csproj](src/Shop.Api/Shop.Api.csproj) |
 | Message map | [Directory.Build.props](Directory.Build.props) |
@@ -184,7 +192,7 @@ Build the solution once before, so that the templates find the namespace of the 
 
 ```shell
 dotnet build
-dotnet new install VeloMediator.Templates@1.0.0-preview.3
+dotnet new install VeloMediator.Templates@1.0.0-preview.4
 cd src/Shop.Application
 dotnet new velo-command -n WriteReview --response "Result<Guid>" -o Reviews
 dotnet new velo-query -n GetReviews --response "Result<string>" -o Reviews
@@ -223,7 +231,7 @@ dotnet test --solution Shop.slnx
 ```
 
 - [Unit tests](tests/Shop.UnitTests) cover the domain, a handler, behaviors and a controller, each alone. They also check that no project knows another one that it should not know.
-- [Integration tests](tests/Shop.IntegrationTests) send HTTP requests to the whole application with a real database in Docker. The same tests run on PostgreSQL and on SQL Server. They cover, among others, double clicks, two customers who want the last piece, a payment provider that is down, and the retry of a message that was given up.
+- [Integration tests](tests/Shop.IntegrationTests) send HTTP requests to the whole application with a real database in Docker. The same tests run on PostgreSQL and on SQL Server. They cover, among others, double clicks, two customers who want the last piece, a payment provider that is down, the reminder half an hour later, and the retry of a message that was given up.
 
 ## Decisions worth knowing
 
@@ -237,6 +245,7 @@ dotnet test --solution Shop.slnx
 
 - Replace the [demo sign-in](src/Shop.Api/Setup/DemoSignIn.cs). It believes everybody, and it does not start outside of the Development environment.
 - Replace the [simulated partners](src/Shop.Infrastructure/Simulation/Partners.cs) and the [mail server](src/Shop.Mailing/MailServer.cs) that only writes to the log.
+- Replace the [simulated model](src/Shop.Api/Setup/Assistant.cs) of the assistant, or leave it out. What a query returns goes to the provider of the model.
 - Apply migrations during the deployment, not at the start of the application.
 - Put passwords into a secret store. The one in this repository is for the local container.
 - VeloMediator is a preview version. Its API may still change.

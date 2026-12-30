@@ -1,0 +1,19 @@
+# The form of the messages that this project stores in an outbox. Commit this file.
+# To update it: dotnet build -p:VeloMediatorUpdateStoredMessages=true
+
+mailing.mail-due-again.v1
+  MailId: System.Guid
+
+shop.order-cancelled.v1
+  OrderId: System.Guid
+  CustomerId: string
+  Reason: string
+
+shop.order-paid.v1
+  OrderId: System.Guid
+  CustomerId: string
+  Total: decimal
+
+shop.order-unpaid.v1
+  OrderId: System.Guid
+  CustomerId: string

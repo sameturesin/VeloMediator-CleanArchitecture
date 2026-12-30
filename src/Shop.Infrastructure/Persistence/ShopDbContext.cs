@@ -15,6 +15,8 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
 
     public DbSet<Order> Orders => Set<Order>();
 
+    public DbSet<OrderHistoryEntry> OrderHistory => Set<OrderHistoryEntry>();
+
     public DbSet<ProductViews> ProductViews => Set<ProductViews>();
 
     public DbSet<SalesReport> SalesReports => Set<SalesReport>();
@@ -23,6 +25,8 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.AddMediatorTables(Schema); // outbox, inbox and the answers of idempotent commands
+        modelBuilder.AddRecurringCommandTable(Schema);
+        modelBuilder.AddAuditTable(Schema);
 
         modelBuilder.Entity<Product>(static product =>
         {
@@ -66,6 +70,13 @@ public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbC
         // Two customers cannot both take the last piece, and an order cannot be paid and cancelled at the same time.
         AddVersion<Product>(modelBuilder);
         AddVersion<Order>(modelBuilder);
+
+        modelBuilder.Entity<OrderHistoryEntry>(static entry =>
+        {
+            entry.Property(static e => e.Id).ValueGeneratedNever();
+            entry.Property(static e => e.What).HasMaxLength(100);
+            entry.HasOne<Order>().WithMany().HasForeignKey(static e => e.OrderId);
+        });
 
         modelBuilder.Entity<ProductViews>(static views => views.HasKey(static v => v.ProductId));
         modelBuilder.Entity<ProductViews>().Property(static v => v.ProductId).ValueGeneratedNever();

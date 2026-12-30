@@ -8,13 +8,16 @@ namespace Shop.Mailing;
 /// the same commit that the message is finished. So the row is written once, also when the message is delivered twice.
 /// </summary>
 internal sealed class MailAboutOrders(MailingDbContext db, IMailServer server, TimeProvider clock)
-    : INotificationHandler<OrderPaidMessage>, INotificationHandler<OrderCancelledMessage>
+    : INotificationHandler<OrderPaidMessage>, INotificationHandler<OrderCancelledMessage>, INotificationHandler<OrderUnpaidMessage>
 {
     public ValueTask Handle(OrderPaidMessage notification, CancellationToken cancellationToken)
         => Send(notification.CustomerId, $"Thank you for order {notification.OrderId}", cancellationToken);
 
     public ValueTask Handle(OrderCancelledMessage notification, CancellationToken cancellationToken)
         => Send(notification.CustomerId, $"Order {notification.OrderId} was cancelled", cancellationToken);
+
+    public ValueTask Handle(OrderUnpaidMessage notification, CancellationToken cancellationToken)
+        => Send(notification.CustomerId, $"Order {notification.OrderId} still waits for your payment", cancellationToken);
 
     private async ValueTask Send(string customerId, string subject, CancellationToken cancellationToken)
     {

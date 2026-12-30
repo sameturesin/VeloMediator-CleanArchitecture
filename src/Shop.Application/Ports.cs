@@ -19,6 +19,8 @@ public interface IShopDb
 
     DbSet<Order> Orders { get; }
 
+    DbSet<OrderHistoryEntry> OrderHistory { get; }
+
     DbSet<ProductViews> ProductViews { get; }
 
     DbSet<SalesReport> SalesReports { get; }
@@ -31,6 +33,9 @@ public interface IShopDb
 public interface IOutbox
 {
     void Add(IOutboxMessage message);
+
+    /// <summary>For a message that must not arrive before this time.</summary>
+    void Add(IOutboxMessage message, DateTimeOffset deliverAt);
 }
 
 public interface IOutboxAdministration
@@ -38,6 +43,9 @@ public interface IOutboxAdministration
     ValueTask<IReadOnlyList<UndeliveredMessage>> List(CancellationToken cancellationToken);
 
     ValueTask<bool> Retry(Guid messageId, CancellationToken cancellationToken);
+
+    /// <returns>The number of messages.</returns>
+    ValueTask<int> RetryAll(CancellationToken cancellationToken);
 }
 
 public sealed record UndeliveredMessage(Guid Id, string Name, int Attempts, DateTimeOffset GivenUpAt, string? LastError);

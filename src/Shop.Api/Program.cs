@@ -28,14 +28,16 @@ builder.Services.AddMediator(static m => m
     .AddBehavior(typeof(AuditBehavior<,>))               // commands: who did what
     .AddBehavior(typeof(ValidationBehavior<,>))          // FluentValidation
     .AddBehavior(typeof(AuthorizationBehavior<,>))       // [RequirePermission]
-    .AddBehavior(typeof(FeatureBehavior<,>))             // only requests with IFeatureRequest
+    .AddBehavior(typeof(FeatureBehavior<,>))             // [RequireFeature]
+    .AddBehavior(typeof(ThrottleBehavior<,>))            // only requests with IThrottled
     .AddBehavior(typeof(CachingBehavior<,>))             // [Cached] and [InvalidatesCache]
     .AddBehavior(typeof(KnownErrorsBehavior<,>), ServiceLifetime.Singleton) // exceptions with a meaning become failures
     .AddBehavior(typeof(ResilienceBehavior<,>))          // time limits, and [Resilience]
     .AddBehavior(typeof(TransactionBehavior<,>))         // commands: save and commit, or take everything back
     .AddBehavior(typeof(IdempotencyBehavior<,>))         // IIdempotent: the second click gets the first answer
-    .AddBehavior(typeof(StreamAuthorizationBehavior<,>)) // stream queries have behaviors of their own
-    .AddBehavior(typeof(StreamTimeLimitBehavior<,>))
+    .AddBehavior(typeof(StreamLoggingBehavior<,>))       // stream queries have behaviors of their own
+    .AddBehavior(typeof(StreamAuthorizationBehavior<,>))
+    .AddBehavior(typeof(StreamTimeoutBehavior<,>))       // limits the wait for each item, not the whole export
     .AddBehavior(typeof(NotificationLogBehavior<>))      // and so have notifications
     .ConfigureBackground(static o =>
     {
@@ -48,7 +50,9 @@ builder.Services.AddControllers().AddJsonOptions(static o => o.JsonSerializerOpt
 builder.Services.ConfigureHttpJsonOptions(static o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddDemoSignIn(builder.Environment);
 builder.Services.AddSingleton<IFeatureSwitches, FeaturesFromConfiguration>();
+builder.Services.AddSingleton<Throttle>();
 builder.Services.AddScheduledJobs(builder.Configuration);
+builder.Services.AddAssistant();
 builder.AddShopTelemetry();
 builder.Services.AddShopHealthChecks();
 builder.Services.AddShopOpenApi();
@@ -63,6 +67,7 @@ app.MapCart();
 app.MapOrders();
 app.MapReports();
 app.MapOperations();
+app.MapAssistant();
 app.MapMailing();
 app.MapHealthChecks("/health");
 if (app.Environment.IsDevelopment())

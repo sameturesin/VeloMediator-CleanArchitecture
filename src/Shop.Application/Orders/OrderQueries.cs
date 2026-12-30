@@ -25,7 +25,8 @@ internal sealed class GetOrderHandler(IShopDb db, IRequestUser user) : IRequestH
     }
 }
 
-/// <summary>Stored for each user separately. The user is part of the key without any work here.</summary>
+/// <summary>Stored for each user separately. The user is part of the key without any work here. An AI model may ask it for the user.</summary>
+[AITool("Lists the latest orders of the user, with the time, the status and the total. Use it for questions about their orders.")]
 [RequirePermission(Permissions.Shop)]
 [Cached(CacheScope.User, ExpirationSeconds = 60, Tags = [CacheTags.Orders])]
 public sealed partial record GetMyOrders : IShopQuery<IReadOnlyList<OrderDto>>, ICacheKey

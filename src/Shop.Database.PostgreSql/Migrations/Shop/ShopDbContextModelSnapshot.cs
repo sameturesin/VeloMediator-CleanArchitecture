@@ -23,6 +23,8 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("OutboxPositions", "shop");
+
             modelBuilder.Entity("Shop.Domain.Cart", b =>
                 {
                     b.Property<string>("CustomerId")
@@ -84,6 +86,29 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
                     b.ToTable("Orders", "shop");
                 });
 
+            modelBuilder.Entity("Shop.Domain.OrderHistoryEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("What")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderHistory", "shop");
+                });
+
             modelBuilder.Entity("Shop.Domain.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -143,6 +168,54 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
                     b.HasKey("Day");
 
                     b.ToTable("SalesReports", "shop");
+                });
+
+            modelBuilder.Entity("VeloMediator.EntityFrameworkCore.AuditTableEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Command")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<double>("DurationMilliseconds")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("GroupId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TraceId")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("UserId", "StartedAt");
+
+                    b.ToTable("AuditEntries", "shop");
                 });
 
             modelBuilder.Entity("VeloMediator.EntityFrameworkCore.IdempotencyEntry", b =>
@@ -213,6 +286,9 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
                     b.Property<DateTimeOffset?>("GivenUpAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("GroupId")
+                        .HasColumnType("text");
+
                     b.Property<string>("LastError")
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
@@ -225,14 +301,24 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("OrderingKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Payload")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<long?>("Position")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TraceParent")
                         .HasMaxLength(55)
                         .IsUnicode(false)
                         .HasColumnType("character varying(55)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -240,7 +326,50 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
 
                     b.HasIndex("DueAt");
 
+                    b.HasIndex("OrderingKey", "DeliveredAt", "Position");
+
                     b.ToTable("OutboxMessages", "shop");
+                });
+
+            modelBuilder.Entity("VeloMediator.EntityFrameworkCore.RecurringCommandEntry", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("FailedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PlannedFor")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Schedule")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("SucceededAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("RecurringCommands", "shop");
                 });
 
             modelBuilder.Entity("Shop.Domain.Cart", b =>
@@ -307,6 +436,15 @@ namespace Shop.Database.PostgreSql.Migrations.Shop
                         });
 
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Shop.Domain.OrderHistoryEntry", b =>
+                {
+                    b.HasOne("Shop.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

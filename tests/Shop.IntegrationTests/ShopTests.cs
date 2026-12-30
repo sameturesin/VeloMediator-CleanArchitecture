@@ -81,9 +81,10 @@ public abstract class ShopTests(ShopServer server)
 
         Assert.Equal(5, (await ada.Read<ProductDto>($"/products/{enough}", Token)).Stock);
         Assert.Equal(2, (await ada.Read<CartDto>("/cart", Token)).Items.Count);
-        await using (var db = await server.Services.GetRequiredService<IDbContextFactory<AuditDbContext>>().CreateDbContextAsync(Token))
+        await using (var scope = server.Services.CreateAsyncScope())
         {
-            Assert.True(await db.Entries.AnyAsync(static e => e.UserId == "ada" && e.Outcome == AuditOutcome.Failed && e.Reason == "product.sold-out", Token));
+            var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            Assert.True(await db.Set<AuditTableEntry>().AnyAsync(static e => e.UserId == "ada" && e.Outcome == AuditOutcome.Failed && e.Reason == "product.sold-out", Token));
         }
 
         Assert.Equal(HttpStatusCode.NoContent, (await ada.DeleteAsync(new Uri($"/cart/{enough}", UriKind.Relative), Token)).StatusCode);
@@ -142,6 +143,10 @@ public abstract class ShopTests(ShopServer server)
         Assert.Equal(("shop.payment-due.v1", 3), (lost[0].Name, lost[0].Attempts));
         Assert.Equal("Degraded", await admin.GetStringAsync(new Uri("/health", UriKind.Relative), Token));
         Assert.Equal(OrderStatus.AwaitingPayment, (await ada.Read<OrderDto>($"/orders/{id}", Token)).Status);
+
+        // Half an hour after an order that is not paid. The test does not wait for it.
+        await server.Services.DeliverOutboxAsync(DateTimeOffset.UtcNow.AddMinutes(31), Token);
+        await ShopClient.Until(() => MailsAbout(id), static mails => mails is [var mail] && mail.Contains("still waits", StringComparison.Ordinal), Token);
 
         // The customer gives up. The next delivery finds a cancelled order and succeeds.
         Assert.Equal(HttpStatusCode.NoContent, (await ada.DeleteAsync(new Uri($"/orders/{id}", UriKind.Relative), Token)).StatusCode);
@@ -245,11 +250,60 @@ public abstract class ShopTests(ShopServer server)
         }
     }
 
+    /// <summary>The worker runs it by its schedule. An administration page could start it like this.</summary>
     [Fact]
-    public async Task A_scheduled_message_is_sent_as_an_object()
+    public async Task A_recurring_command_can_be_started_now()
     {
         await using var scope = server.Services.CreateAsyncScope();
-        object message = new CancelUnpaidOrders(TimeSpan.FromDays(1)); // the type is not known here, as in the job runner
+        var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+        var before = DateTimeOffset.UtcNow.AddSeconds(-1); // the clock of the database may differ a little
+
+        await ShopClient.Until(() => db.RunRecurringCommandNowAsync("shop.cancel-unpaid-orders", Token), static found => found, Token);
+
+        await ShopClient.Until(
+            () => db.Set<RecurringCommandEntry>().AsNoTracking().SingleAsync(Token),
+            c => c.SucceededAt >= before,
+            Token);
+    }
+
+    [Fact]
+    public async Task The_history_of_an_order_is_written_with_each_change()
+    {
+        using var ada = server.As("ada");
+        using var grace = server.As("grace");
+        var id = await ada.Buy(await server.NewProduct(10m, 5, Token), 1, "tok_ok", Token);
+        await ada.OrderWhen(id, static o => o.Status == OrderStatus.Paid, Token);
+
+        Assert.Equal(["OrderPlaced", "OrderPaid"], (await ada.Read<OrderHistoryLine[]>($"/orders/{id}/history", Token)).Select(static l => l.What));
+        await ShouldFail(await grace.GetAsync(new Uri($"/orders/{id}/history", UriKind.Relative), Token), HttpStatusCode.NotFound, "order.unknown");
+    }
+
+    /// <summary>The model gets no more rights than the user who talks to it.</summary>
+    [Fact]
+    public async Task The_assistant_only_sees_the_orders_of_the_user()
+    {
+        using var nobody = server.CreateClient();
+        using var grace = server.As("grace");
+        await grace.Buy(await server.NewProduct(10m, 5, Token), 1, "tok_ok", Token);
+        var orders = await ShopClient.Until(() => grace.Read<OrderDto[]>("/orders", Token), static o => o.All(static o => o.Status != OrderStatus.AwaitingPayment), Token);
+
+        Assert.Equal($"You have {orders.Length} orders.", await Ask(grace));
+        Assert.Equal("I may not look at your orders.", await Ask(nobody));
+
+        static async Task<string?> Ask(HttpClient client)
+        {
+            var response = await client.PostAsJsonAsync("/assistant", new { text = "How many orders do I have?" }, Token);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<string>(Token);
+        }
+    }
+
+    /// <summary>For programs that know their messages only at run time.</summary>
+    [Fact]
+    public async Task A_message_can_be_sent_as_an_object()
+    {
+        await using var scope = server.Services.CreateAsyncScope();
+        object message = new CancelUnpaidOrders(TimeSpan.FromDays(1));
         var response = await scope.ServiceProvider.GetRequiredService<ISender>().Send(message, Token);
         Assert.Null(Assert.IsAssignableFrom<IHasFailure>(response).Failure);
     }
@@ -265,6 +319,7 @@ public abstract class ShopTests(ShopServer server)
         var path = new Uri($"/mails/{mail}/resend", UriKind.Relative);
 
         Assert.Equal(HttpStatusCode.Accepted, (await admin.PostAsync(path, null, Token)).StatusCode);
+        await ShouldFail(await admin.PostAsync(path, null, Token), HttpStatusCode.Conflict, "too-soon");
 
         await using var without = server.WithWebHostBuilder(static b => b.UseSetting("Features:resend-mail", "false"));
         using var client = without.CreateClient();

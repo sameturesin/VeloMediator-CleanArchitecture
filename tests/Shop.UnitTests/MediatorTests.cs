@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Shop.Api.Controllers;
 using Shop.Api.Setup;
 using Shop.Application.Operations;
@@ -9,6 +10,7 @@ using Shop.Application.Products;
 using Shop.Domain;
 using Shop.SharedKernel;
 using VeloMediator;
+using VeloMediator.Behaviors;
 using VeloMediator.Testing;
 
 namespace Shop.UnitTests;
@@ -71,63 +73,69 @@ public sealed class MediatorTests
         Assert.Equal(1, handled);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task A_behavior_is_tested_with_a_stand_in_for_the_rest_of_the_pipeline(bool isOn)
+    [Fact]
+    public async Task A_behavior_is_tested_with_a_stand_in_for_the_rest_of_the_pipeline()
     {
-        var handled = false;
-        var next = RequestPipeline<Beta, Result<int>>.From(
+        var handled = 0;
+        var next = RequestPipeline<Ring, Result<int>>.From(
             (_, _) =>
             {
-                handled = true;
+                handled++;
                 return new(42);
             },
             failure => failure);
+        var clock = new Clock();
+        var behavior = new ThrottleBehavior<Ring, Result<int>>(new Throttle(clock));
 
-        var result = await new FeatureBehavior<Beta, Result<int>>(new Switches(isOn)).Handle(new Beta(), next, Token);
-
-        Assert.Equal(isOn, handled);
-        Assert.Equal(isOn ? null : "feature.off", result.Failure?.Code);
+        Assert.Equal(42, (await behavior.Handle(new Ring("front"), next, Token)).Value);
+        Assert.Equal("too-soon", (await behavior.Handle(new Ring("front"), next, Token)).Failure?.Code);
+        Assert.Equal(42, (await behavior.Handle(new Ring("back"), next, Token)).Value);
+        clock.Now += TimeSpan.FromMinutes(1);
+        Assert.Equal(42, (await behavior.Handle(new Ring("front"), next, Token)).Value);
+        Assert.Equal(3, handled);
     }
 
+    /// <summary>The time limit is for each item. A reader may take as long as it wants, but a handler that hangs is stopped.</summary>
     [Fact]
-    public async Task A_stream_ends_when_its_time_is_over()
+    public async Task A_stream_that_hangs_is_stopped()
     {
-        var next = StreamPipeline<Endless, int>.From(static (_, token) => Numbers(token));
+        var next = StreamPipeline<Hanging, int>.From(static (_, token) => Numbers(token));
         var received = 0;
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        var exception = await Assert.ThrowsAsync<RequestFailedException>(async () =>
         {
-            await foreach (var _ in new StreamTimeLimitBehavior<Endless, int>().Handle(new Endless(), next, Token))
+            await foreach (var _ in new StreamTimeoutBehavior<Hanging, int>(Options.Create(new RequestResilienceOptions())).Handle(new Hanging(), next, Token))
             {
                 received++;
             }
         });
 
-        Assert.True(received > 0);
+        Assert.Equal((3, "timeout"), (received, exception.Failure.Code));
         Assert.False(Token.IsCancellationRequested);
     }
 
     private static async IAsyncEnumerable<int> Numbers([EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        for (var i = 0; ; i++)
+        for (var i = 0; i < 3; i++)
         {
             yield return i;
-            await Task.Delay(20, cancellationToken);
         }
+
+        await Task.Delay(Timeout.Infinite, cancellationToken);
     }
 
-    private sealed class Switches(bool isOn) : IFeatureSwitches
+    private sealed class Clock : TimeProvider
     {
-        public bool IsOn(string feature) => isOn;
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UnixEpoch;
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 }
 
-public sealed record Beta : IShopQuery<int>, IFeatureRequest
+public sealed record Ring(string Door) : IShopQuery<int>, IThrottled
 {
-    public string Feature => "beta";
+    public string ThrottleKey => Door;
 }
 
 [Resilience(TimeoutSeconds = 1)]
-public sealed record Endless : IStreamQuery<int>;
+public sealed record Hanging : IStreamQuery<int>;

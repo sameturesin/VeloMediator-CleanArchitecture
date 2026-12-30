@@ -9,6 +9,8 @@ internal sealed class Outbox(ShopDbContext db) : IOutbox, IOutboxAdministration
 {
     public void Add(IOutboxMessage message) => db.AddToOutbox(message);
 
+    public void Add(IOutboxMessage message, DateTimeOffset deliverAt) => db.AddToOutbox(message, deliverAt);
+
     public async ValueTask<IReadOnlyList<UndeliveredMessage>> List(CancellationToken cancellationToken)
         => await db.Set<OutboxEntry>().AsNoTracking()
             .Where(static e => e.GivenUpAt != null)
@@ -17,4 +19,6 @@ internal sealed class Outbox(ShopDbContext db) : IOutbox, IOutboxAdministration
             .ToListAsync(cancellationToken);
 
     public async ValueTask<bool> Retry(Guid messageId, CancellationToken cancellationToken) => await db.RetryOutboxMessageAsync(messageId, cancellationToken);
+
+    public async ValueTask<int> RetryAll(CancellationToken cancellationToken) => await db.RetryAllOutboxMessagesAsync(cancellationToken: cancellationToken);
 }

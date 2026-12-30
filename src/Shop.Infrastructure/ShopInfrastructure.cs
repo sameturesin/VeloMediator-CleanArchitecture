@@ -17,13 +17,14 @@ public static class ShopInfrastructure
     public static IServiceCollection AddShopInfrastructure(this IServiceCollection services, Action<DbContextOptionsBuilder, string> useDatabase, IConfiguration outbox)
     {
         services.AddDbContext<ShopDbContext>(o => useDatabase(o, ShopDbContext.Schema));
-        services.AddDbContextFactory<AuditDbContext>(o => useDatabase(o, AuditDbContext.Schema));
+        services.AddAuditWriter<ShopDbContext>(); // writes with a context of its own, so refused and failed commands are recorded too
 
         // The commands and the outbox handlers of the application project use this context. The mailing module has another one.
         services.AddMediatorDatabase<ShopDbContext>(o =>
         {
             o.ForProjectOf<ShopModule>();
             outbox.Bind(o); // times, attempts and parallelism are in appsettings.json
+            o.KeepAudit = TimeSpan.FromDays(365);
             o.Json = new JsonSerializerOptions(JsonSerializerDefaults.Web); // how messages and answers are stored
         });
 
@@ -55,7 +56,6 @@ public static class ShopInfrastructure
             .AddScoped<Outbox>()
             .AddScoped<IOutbox>(static p => p.GetRequiredService<Outbox>())
             .AddScoped<IOutboxAdministration>(static p => p.GetRequiredService<Outbox>())
-            .AddSingleton<IAuditWriter, AuditTable>()
             .AddSingleton<IPaymentGateway, SimulatedPaymentGateway>()
             .AddSingleton<ICarrier, SimulatedCarrier>()
             .AddSingleton<ITeamChat, ChatInLog>()

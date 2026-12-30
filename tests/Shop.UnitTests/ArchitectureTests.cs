@@ -21,7 +21,7 @@ public sealed class ArchitectureTests
 
     [Fact]
     public void The_shared_kernel_only_knows_the_interfaces_of_the_mediator()
-        => Assert.Equal(["VeloMediator.Abstractions"], References(typeof(IFeatureRequest).Assembly));
+        => Assert.Equal(["VeloMediator.Abstractions"], References(typeof(IThrottled).Assembly));
 
     [Fact]
     public void The_application_knows_neither_the_infrastructure_nor_the_database_product()

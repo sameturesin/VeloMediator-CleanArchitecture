@@ -23,6 +23,8 @@ namespace Shop.Database.SqlServer.Migrations.Mailing
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("OutboxPositions", "mailing");
+
             modelBuilder.Entity("Shop.Mailing.SentMail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -114,6 +116,9 @@ namespace Shop.Database.SqlServer.Migrations.Mailing
                     b.Property<DateTimeOffset?>("GivenUpAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("GroupId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("LastError")
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
@@ -126,20 +131,32 @@ namespace Shop.Database.SqlServer.Migrations.Mailing
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("OrderingKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("Payload")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<long?>("Position")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TraceParent")
                         .HasMaxLength(55)
                         .IsUnicode(false)
                         .HasColumnType("varchar(55)");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DeliveredAt");
 
                     b.HasIndex("DueAt");
+
+                    b.HasIndex("OrderingKey", "DeliveredAt", "Position");
 
                     b.ToTable("OutboxMessages", "mailing");
                 });

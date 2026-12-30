@@ -25,6 +25,9 @@ internal static class OperationEndpoints
         messages.MapGet("", static async (ISender sender, CancellationToken cancellationToken)
             => (await sender.Send(new GetUndeliveredMessages(), cancellationToken)).ToHttpResult(static r => TypedResults.Ok(r.Value)));
 
+        messages.MapPost("/retry", static async (ISender sender, CancellationToken cancellationToken)
+            => (await sender.Send(new RetryAllMessages(), cancellationToken)).ToHttpResult(static r => TypedResults.Ok(r.Value)));
+
         messages.MapPost("/{id:guid}/retry", static async (Guid id, ISender sender, CancellationToken cancellationToken)
             => (await sender.Send(new RetryMessage(id), cancellationToken)).ToHttpResult(static _ => TypedResults.Accepted((string?)null)));
     }

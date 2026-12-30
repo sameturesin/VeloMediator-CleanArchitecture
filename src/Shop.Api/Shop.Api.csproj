@@ -11,6 +11,7 @@
     <ProjectReference Include="../Shop.Mailing/Shop.Mailing.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
@@ -18,6 +19,7 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
     <PackageReference Include="Scalar.AspNetCore" />
     <PackageReference Include="VeloMediator" />
+    <PackageReference Include="VeloMediator.AI" />
     <PackageReference Include="VeloMediator.AspNetCore" />
     <PackageReference Include="VeloMediator.Behaviors" />
     <PackageReference Include="VeloMediator.EntityFrameworkCore" />

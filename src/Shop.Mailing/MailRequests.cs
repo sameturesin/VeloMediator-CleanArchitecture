@@ -17,11 +17,12 @@ internal sealed class GetSentMailsHandler(MailingDbContext db) : IRequestHandler
             .Select(static m => new MailDto(m.Id, m.Recipient, m.Subject, m.SentAt)).ToListAsync(cancellationToken);
 }
 
-/// <summary>Can be switched off with <c>Features:resend-mail</c>.</summary>
+/// <summary>Can be switched off with <c>Features:resend-mail</c>, and works once a minute for each mail.</summary>
 [RequirePermission(Permissions.Operate)]
-internal sealed partial record ResendMail(Guid Id) : IShopCommand<Unit>, IFeatureRequest
+[RequireFeature("resend-mail")]
+internal sealed partial record ResendMail(Guid Id) : IShopCommand<Unit>, IThrottled
 {
-    public string Feature => "resend-mail";
+    public string ThrottleKey => $"{Id}";
 }
 
 internal sealed class ResendMailHandler(MailingDbContext db) : IRequestHandler<ResendMail, Result<Unit>>

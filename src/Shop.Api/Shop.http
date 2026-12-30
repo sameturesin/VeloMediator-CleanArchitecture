@@ -28,6 +28,17 @@ Content-Type: application/json
 GET {{shop}}/orders
 X-Demo-User: ada
 
+### What happened to an order. Copy an id from the answer above.
+GET {{shop}}/orders/00000000-0000-0000-0000-000000000000/history
+X-Demo-User: ada
+
+### Ask the assistant. The simulated model calls the query GetMyOrders with the permissions of ada.
+POST {{shop}}/assistant
+X-Demo-User: ada
+Content-Type: application/json
+
+{ "text": "How many orders do I have?" }
+
 ### Wholesale customers have other prices
 GET {{shop}}/products/my-prices
 X-Demo-User: grace

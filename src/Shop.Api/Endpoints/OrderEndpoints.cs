@@ -27,6 +27,9 @@ internal static class OrderEndpoints
         orders.MapGet("/{id:guid}", static async (Guid id, ISender sender, CancellationToken cancellationToken)
             => (await sender.Send(new GetOrder(id), cancellationToken)).ToHttpResult(static r => TypedResults.Ok(r.Value)));
 
+        orders.MapGet("/{id:guid}/history", static async (Guid id, ISender sender, CancellationToken cancellationToken)
+            => (await sender.Send(new GetOrderHistory(id), cancellationToken)).ToHttpResult(static r => TypedResults.Ok(r.Value)));
+
         orders.MapGet("/{id:guid}/parcel", static async (Guid id, ISender sender, CancellationToken cancellationToken)
             => (await sender.Send(new TrackOrder(id), cancellationToken)).ToHttpResult(static r => TypedResults.Ok(r.Value)));
 

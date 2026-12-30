@@ -16,7 +16,6 @@ internal static partial class Start
         var shop = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
         await shop.Database.MigrateAsync();
         await scope.ServiceProvider.GetRequiredService<MailingDbContext>().Database.MigrateAsync();
-        await scope.ServiceProvider.GetRequiredService<AuditDbContext>().Database.MigrateAsync();
         if (!await shop.Products.AnyAsync())
         {
             shop.Products.AddRange(new Product("Keyboard", 40m, 25), new Product("Mouse", 15m, 100), new Product("Monitor", 180m, 3));

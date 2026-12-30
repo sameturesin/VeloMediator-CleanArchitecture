@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using Shop.Contracts;
 using VeloMediator;
+using VeloMediator.Behaviors;
 
 namespace Shop.Application.Orders;
 
@@ -10,9 +11,9 @@ namespace Shop.Application.Orders;
 /// </summary>
 internal sealed class ForgetCachedOrders(HybridCache cache) : INotificationHandler<OrderPaidMessage>, INotificationHandler<OrderCancelledMessage>
 {
-    public ValueTask Handle(OrderPaidMessage notification, CancellationToken cancellationToken)
-        => cache.RemoveByTagAsync(CacheTags.Orders, cancellationToken);
+    public async ValueTask Handle(OrderPaidMessage notification, CancellationToken cancellationToken)
+        => await cache.InvalidateTagsAsync([CacheTags.Orders], cancellationToken);
 
-    public ValueTask Handle(OrderCancelledMessage notification, CancellationToken cancellationToken)
-        => cache.RemoveByTagAsync([CacheTags.Orders, CacheTags.Stock], cancellationToken);
+    public async ValueTask Handle(OrderCancelledMessage notification, CancellationToken cancellationToken)
+        => await cache.InvalidateTagsAsync([CacheTags.Orders, CacheTags.Stock], cancellationToken);
 }
