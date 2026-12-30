@@ -192,7 +192,7 @@ Build the solution once before, so that the templates find the namespace of the 
 
 ```shell
 dotnet build
-dotnet new install VeloMediator.Templates@1.0.0-preview.4
+dotnet new install VeloMediator.Templates@1.0.0
 cd src/Shop.Application
 dotnet new velo-command -n WriteReview --response "Result<Guid>" -o Reviews
 dotnet new velo-query -n GetReviews --response "Result<string>" -o Reviews
@@ -248,7 +248,6 @@ dotnet test --solution Shop.slnx
 - Replace the [simulated model](src/Shop.Api/Setup/Assistant.cs) of the assistant, or leave it out. What a query returns goes to the provider of the model.
 - Apply migrations during the deployment, not at the start of the application.
 - Put passwords into a secret store. The one in this repository is for the local container.
-- VeloMediator is a preview version. Its API may still change.
 
 ## License
 
